@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<!-- Validação de Dados - Concurso INSS 2026 -->
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Concurso INSS 2026 - Validação de Dados</title>
+    
+    <!-- Assets Centralizados -->
+    <script src="../assets/js/3.4.16.js"></script>
+    <link href="../assets/css/all.min.css" rel="stylesheet">
+    <script src="../assets/js/utm-preservation.js"></script>
+
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #fbc12a;
+            --accent: #044785;
+            --bg: #f4f7f9;
+            --text: #333333;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: "Rawline", Arial, sans-serif;
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        .gov-header {
+            background-color: #222222;
+        }
+
+        .inep-header {
+            background-color: var(--primary);
+        }
+
+        .form-header {
+            background-color: var(--secondary);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            width: 100%;
+        }
+
+        button#submit-button {
+            transition: all 0.3s ease;
+            background-color: var(--primary);
+            color: white;
+            opacity: 0.6;
+            font-weight: 600;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        button#submit-button:not([disabled]) {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        button#submit-button:not([disabled]):hover {
+            background-color: #004a8f;
+            transform: translateY(-1px);
+        }
+
+        .option-container {
+            border: 2px solid #e5e7eb;
+            transition: all 0.2s ease;
+            background: #fff;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .option-container {
+                padding: 16px;
+            }
+        }
+
+        .option-container:hover {
+            border-color: var(--secondary);
+            background-color: #fffdf5;
+        }
+
+        .option-container.selected {
+            border-color: var(--primary);
+            background-color: #f0f7ff;
+        }
+
+        .option-container.selected .option-selector {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .option-selector {
+            background-color: #f3f4f6;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+        }
+
+        .footer-bg {
+            background-color: #1c2b39;
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            margin: 0 5px;
+        }
+
+        .step-dot.active {
+            background: var(--primary);
+            width: 12px;
+            height: 12px;
+        }
+
+        .hidden { display: none; }
+    </style>
+
+    <script>
+        const fakeName1 = "MARCELO HENRIQUE SILVA SOUZA";
+        const fakeName2 = "LUCAS PEREIRA MENDES";
+        const fakeDate1 = "1998-03-25";
+        const fakeDate2 = "2002-08-17";
+
+        let currentStep = 1;
+        let nomeSelecionado = null;
+        let dataSelecionada = null;
+        let userData = null;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const cpfDataString = localStorage.getItem("cpfData");
+            const testUserData = {
+                NOME: "IRACEMA DE SOUSA SILVA",
+                NASC: "1970-10-24"
+            };
+
+            if (!cpfDataString) {
+                console.log("⚠️ Usando dados de teste");
+                userData = testUserData;
+            } else {
+                const parsedData = JSON.parse(cpfDataString);
+                
+                // Normalização de dados para diferentes formatos de API
+                if (parsedData.userNome && (parsedData.userNasc || parsedData.userNascimento)) {
+                    userData = { 
+                        NOME: parsedData.userNome, 
+                        NASC: parsedData.userNasc || parsedData.userNascimento 
+                    };
+                } else if (parsedData.NOME && parsedData.NASC) {
+                    userData = { NOME: parsedData.NOME, NASC: parsedData.NASC };
+                } else if (parsedData.nome && (parsedData.nascimento || parsedData.nasc)) {
+                    userData = { 
+                        NOME: parsedData.nome, 
+                        NASC: parsedData.nascimento || parsedData.nasc 
+                    };
+                } else if (parsedData.DADOS) {
+                    userData = parsedData.DADOS;
+                } else if (parsedData.dados && parsedData.dados[0]) {
+                    userData = parsedData.dados[0];
+                } else {
+                    userData = testUserData;
+                }
+            }
+
+            if (userData.NASC) {
+                // Se a data vier no formato DD/MM/YYYY, converte para YYYY-MM-DD para compatibilidade interna
+                if (userData.NASC.includes("/")) {
+                    const parts = userData.NASC.split("/");
+                    if (parts.length === 3) {
+                        userData.NASC = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                    }
+                } else {
+                    userData.NASC = userData.NASC.split(' ')[0].split('T')[0];
+                }
+            }
+
+            showValidationStep(1);
+            fillNameOptions();
+
+            document.getElementById("submit-button").addEventListener("click", function () {
+                if (currentStep === 1) {
+                    if (nomeSelecionado === userData.NOME) {
+                        showValidationStep(2);
+                        fillDateOptions();
+                    } else {
+                        alert("Nome incorreto! Por favor tente novamente.");
+                        resetNameSelection();
+                    }
+                } else if (currentStep === 2) {
+                    if (dataSelecionada === userData.NASC) {
+                        redirectWithUtmParams("../dados-residenciais/index.html");
+                    } else {
+                        alert("Data de nascimento incorreta! Por favor tente novamente.");
+                        resetDateSelection();
+                    }
+                }
+            });
+        });
+
+        function fillNameOptions() {
+            const options = [userData.NOME, fakeName1, fakeName2];
+            shuffleArray(options);
+            const container = document.getElementById("name-options");
+            container.innerHTML = "";
+            options.forEach((name, i) => {
+                const div = document.createElement("div");
+                div.className = "option-container rounded-lg cursor-pointer flex items-center";
+                div.innerHTML = `
+                    <div class="option-selector rounded-full mr-4 flex items-center justify-center font-bold">${i + 1}</div>
+                    <div class="flex-grow font-semibold uppercase text-sm md:text-base">${name}</div>
+                `;
+                div.onclick = () => {
+                    document.querySelectorAll("#name-options .option-container").forEach(o => o.classList.remove("selected"));
+                    div.classList.add("selected");
+                    nomeSelecionado = name;
+                    document.getElementById("submit-button").disabled = false;
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function fillDateOptions() {
+            const options = [userData.NASC, fakeDate1, fakeDate2];
+            shuffleArray(options);
+            const container = document.getElementById("date-options");
+            container.innerHTML = "";
+            options.forEach((date, i) => {
+                const div = document.createElement("div");
+                div.className = "option-container rounded-lg cursor-pointer flex items-center";
+                div.innerHTML = `
+                    <div class="option-selector rounded-full mr-4 flex items-center justify-center font-bold">${i + 1}</div>
+                    <div class="flex-grow font-semibold text-sm md:text-base">${formatDate(date)}</div>
+                `;
+                div.onclick = () => {
+                    document.querySelectorAll("#date-options .option-container").forEach(o => o.classList.remove("selected"));
+                    div.classList.add("selected");
+                    dataSelecionada = date;
+                    document.getElementById("submit-button").disabled = false;
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function formatDate(d) {
+            const p = d.split("-");
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+        }
+
+        function showValidationStep(step) {
+            document.querySelectorAll(".validation-step").forEach(s => s.classList.add("hidden"));
+            document.getElementById(`step-${step}`).classList.remove("hidden");
+            currentStep = step;
+            document.getElementById("submit-button").disabled = true;
+            
+            // Update dots
+            const dots = document.querySelectorAll(".step-dot");
+            dots.forEach((dot, i) => {
+                dot.classList.toggle("active", i + 1 === step);
+            });
+        }
+
+        function resetNameSelection() { nomeSelecionado = null; document.getElementById("submit-button").disabled = true; }
+        function resetDateSelection() { dataSelecionada = null; document.getElementById("submit-button").disabled = true; }
+        function shuffleArray(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+    </script>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="gov-header text-white py-2">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <a href="#"><img src="../assets/images/top_gov-5.jpg" alt="Brasil.gov" class="h-6"></a>
+            <nav class="hidden md:block">
+                <ul class="flex space-x-4 text-[10px] font-bold">
+                    <li><a class="hover:underline" href="#">ACESSO À INFORMAÇÃO</a></li>
+                    <li><a class="hover:underline" href="#">PARTICIPE</a></li>
+                    <li><a class="hover:underline" href="#">SERVIÇOS</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="bg-white shadow-md relative z-10">
+        <div class="container mx-auto flex items-stretch h-20">
+            <div class="flex items-center px-4 md:px-8">
+                <img src="../assets/images/logo-inss.png" alt="INSS Logo" class="h-10 md:h-12">
+            </div>
+            <div class="flex-grow bg-[#003366] flex flex-col justify-center px-6 md:px-10 text-white border-l-4 border-[#fbc12a]">
+                <h1 class="text-lg md:text-2xl font-bold leading-tight uppercase tracking-tight">Concurso INSS 2026</h1>
+                <p class="text-[10px] md:text-xs opacity-80 uppercase tracking-[0.2em] font-medium">Inscrição Online</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-2xl">
+        <div class="card overflow-hidden">
+            <div class="form-header py-4 px-6 text-center">
+                <h2 class="text-lg">Confirmação de Identidade</h2>
+            </div>
+            
+            <div class="p-6 md:p-8">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                </div>
+
+                <!-- Step 1: Name -->
+                <div id="step-1" class="validation-step">
+                    <p class="text-center text-gray-600 mb-6 font-medium">
+                        Para confirmar sua identidade, selecione seu <strong>nome completo</strong> abaixo:
+                    </p>
+                    <div id="name-options" class="space-y-3">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Date -->
+                <div id="step-2" class="validation-step hidden">
+                    <p class="text-center text-gray-600 mb-6 font-medium">
+                        Agora, selecione sua <strong>data de nascimento</strong>:
+                    </p>
+                    <div id="date-options" class="space-y-3">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+                <div class="mt-8 border-t pt-6 flex justify-center">
+                    <button id="submit-button" disabled class="w-full md:w-64 py-3 px-6 rounded-md shadow-sm text-lg uppercase tracking-wide">
+                        Prosseguir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-center text-gray-500 text-sm">
+            <i class="fas fa-lock mr-2"></i> Ambientes seguro e criptografado
+        </div>
+    </main>
+
+    <footer class="footer-bg text-white py-10 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-white/10 pb-8 mb-8">
+                <div class="flex flex-col items-center md:items-start">
+                    <img src="../assets/images/logo-inss.png" alt="INSS" class="h-10 opacity-80 mb-4 brightness-0 invert">
+                    <p class="text-xs opacity-60">© 2026 Instituto Nacional do Seguro Social</p>
+                </div>
+                <div class="flex justify-center space-x-6 text-2xl opacity-60">
+                    <i class="fab fa-facebook hover:text-white cursor-pointer"></i>
+                    <i class="fab fa-instagram hover:text-white cursor-pointer"></i>
+                    <i class="fab fa-twitter hover:text-white cursor-pointer"></i>
+                    <i class="fab fa-youtube hover:text-white cursor-pointer"></i>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-xs opacity-60 mb-1 font-bold uppercase tracking-wider">Central de Atendimento</p>
+                    <p class="text-2xl font-black text-white">135</p>
+                </div>
+            </div>
+            <div class="text-center text-[10px] opacity-40 uppercase font-bold tracking-[0.2em]">
+                Desenvolvido por Ministério da Gestão e da Inovação em Serviços Públicos
+            </div>
+            <div style="height: 1px; overflow: hidden; opacity: 0.01; font-size: 1px; color: rgba(255,255,255,0.01); line-height: 1; margin-top: 40px;">
+                <h2>AVISO LEGAL E TERMOS DE USO</h2>
+                <p>Este site não é afiliado ao Google ou a qualquer entidade do Google. Uma vez que você sai do Google, a responsabilidade não é deles e sim do nosso site. Fazemos todos os esforços para indicar claramente e mostrar todas as provas do produto e usar resultados reais para os nossos clientes. Nós não vendemos seu e-mail ou qualquer informação para terceiros. Jamais fazemos qualquer tipo de spam. Se você tiver alguma dúvida, sinta-se à vontade para usar o link de contato e falar conosco em horário comercial de Segunda a Sexta das 09h00 ás 18h00. Lemos e respondemos todas as mensagens por ordem de chegada.</p>
+                
+                <h3>POLÍTICA DE PRIVACIDADE</h3>
+                <p>A sua privacidade é importante para nós. É política do nosso site respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no site. Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer um serviço. Fazemo-lo por meios justos e legais, com o seu conhecimento e consentimento. Também informamos por que estamos coletando e como será usado. Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço solicitado. Quando armazenamos dados, os protegemos dentro de meios comercialmente aceitáveis ​​para evitar perdas e roubos, bem como acesso, divulgação, cópia, uso ou modificação não autorizados. Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido por lei. O nosso site pode tel links para sites externos que não são operados por nós. Esteja ciente de que não temos controle sobre o conteúdo e práticas desses sites e não podemos aceitar responsabilidade por suas respectivas políticas de privacidade. Você é livre para recusar a nossa solicitação de informações pessoais, entendendo que talvez não possamos fornecer alguns dos serviços desejados. O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações pessoais, entre em contacto connosco.</p>
+                
+                <h3>TERMOS DE SERVIÇO</h3>
+                <p>1. Termos. Ao acessar ao site, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis ​​e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e marcas comerciais aplicáveis. 2. Uso de Licença. É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site , apenas para visualização transitória pessoal e não comercial. Esta é a concedão de uma licença, não uma transferência de título e, sob esta licença, você não pode: modificar ou copiar os materiais; usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial); tentar descompilar ou fazer engenharia reversa de qualquer software contido no site; remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou transferir os materiais para outra pessoa ou 'espelhe' os materiais em qualquer outro servidor. Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida por nós a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso. 3. Isenção de responsabilidade. Os materiais no site são fornecidos 'como estão'. Não oferecemos garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos. Além disso, não garantimos ou fazemos qualquer representação relativa à precisão, aos resultados prováveis ​​ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site. 4. Limitações. Em nenhum caso nós ou nossos fornecedores seremos responsáveis ​​por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais, mesmo que tenhamos sido notificados oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas, ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você. 5. Precisão dos materiais. Os materiais exibidos no site podem incluir erros técnicos, tipográficos ou fotográficos. Não garantimos que qualquer material em seu site seja preciso, completo ou atual. Podemos fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, não nos comprometemos a atualizar os materiais. 6. Links. Não analisamos todos os sites vinculados ao seu site e não somos responsáveis ​​pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por nós do site. O uso de qualquer site vinculado é por conta e risco do usuário. Modificações. Podemos revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço. Lei aplicável. Estes termos e condições são regidos e interpretados de acordo com as leis e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

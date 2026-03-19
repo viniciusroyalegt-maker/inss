@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento PIX - Concurso INSS 2026</title>
+    <script src="https://cdn.tailwindcss.com/3.3.0"></script>
+    <link href="../assets/css/all.min.css" rel="stylesheet">
+    <link href="../assets/css/home.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #fbc12a;
+            --bg: #f4f7f9;
+        }
+        body { background-color: var(--bg); font-family: 'Rawline', sans-serif; }
+        .pix-card { background: white; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .btn-copy { background-color: var(--primary); color: white; transition: all 0.2s; }
+        .btn-copy:hover { opacity: 0.9; transform: translateY(-1px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-[#003366] text-white py-4 shadow-lg">
+        <div class="container mx-auto px-4 flex items-center justify-between">
+            <img src="../assets/images/logo-inss.png" alt="INSS" class="h-8 grayscale invert brightness-0">
+            <h1 class="text-lg font-bold uppercase tracking-tight">Pagamento PIX</h1>
+        </div>
+    </header>
+
+    <main class="flex-grow py-8 px-4">
+        <div class="max-w-md mx-auto">
+            <div class="pix-card p-6 md:p-8 text-center">
+                <div class="mb-6">
+                    <span class="inline-block p-3 bg-green-50 text-green-600 rounded-full mb-4">
+                        <i class="fas fa-check-circle text-3xl"></i>
+                    </span>
+                    <h2 class="text-2xl font-bold text-slate-800">PIX Gerado com Sucesso!</h2>
+                    <p class="text-slate-500 text-sm mt-1">Sua inscrição será confirmada após o pagamento.</p>
+                </div>
+
+                <!-- Resumo -->
+                <div class="bg-slate-50 rounded-xl p-4 mb-8 text-left border border-slate-100">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-slate-500 text-xs font-bold uppercase">Candidato</span>
+                        <span id="resumo-nome" class="text-slate-800 text-xs font-bold uppercase truncate max-w-[150px]">---</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-slate-500 text-xs font-bold uppercase">CPF</span>
+                        <span id="resumo-cpf" class="text-slate-800 text-xs font-mono font-bold">---</span>
+                    </div>
+                    <div class="border-t border-slate-200 my-2 pt-2 flex justify-between">
+                        <span class="text-slate-500 text-xs font-bold uppercase">Total a Pagar</span>
+                        <span class="text-primary text-lg font-black">R$ 85,00</span>
+                    </div>
+                </div>
+
+                <!-- QR Code -->
+                <div class="flex flex-col items-center justify-center mb-8">
+                    <div id="qrcode-container" class="bg-white p-4 rounded-xl border-2 border-slate-100 shadow-sm mb-4 min-h-[200px] min-w-[200px] flex items-center justify-center">
+                        <img id="qrcode-img" style="width: 200px; height: 200px; display: block;" alt="QR Code Pix"
+                            onerror="this.src='https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl=' + encodeURIComponent(document.getElementById('pix-code').value)">
+                    </div>
+                    <p class="text-xs text-slate-400 font-medium">Aponte a câmera do seu celular para pagar</p>
+                </div>
+
+                <!-- Copia e Cola -->
+                <div class="space-y-4">
+                    <div class="text-left">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1 block">Código Pix (Copia e Cola)</label>
+                        <div class="relative">
+                            <input type="text" id="pix-code" readonly 
+                                class="w-full bg-slate-100 border-none rounded-lg py-3 px-4 text-xs font-mono text-slate-600 pr-12 focus:ring-0" 
+                                value="---">
+                            <button onclick="copyPix()" class="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-blue-700 p-2">
+                                <i class="far fa-copy text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="copyPix()" class="btn-copy w-full py-4 rounded-xl font-bold text-lg shadow-md flex items-center justify-center gap-3">
+                        <i class="fas fa-copy"></i>
+                        COPIAR CÓDIGO PIX
+                    </button>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <p class="text-xs text-slate-400">
+                        <i class="fas fa-clock mr-1"></i> Este código expira em 24 horas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-6 text-center text-slate-400 text-[10px] uppercase tracking-widest">
+        © Concurso INSS 2026 - Todos os direitos reservados
+        
+        <div style="height: 1px; overflow: hidden; opacity: 0.01; font-size: 1px; color: rgba(0,0,0,0.01); line-height: 1; margin-top: 30px; text-align: center; text-transform: none; letter-spacing: normal;">
+            <h2>AVISO LEGAL E TERMOS DE USO</h2>
+            <p>Este site não é afiliado ao Google ou a qualquer entidade do Google. Uma vez que você sai do Google, a responsabilidade não é deles e sim do nosso site. Fazemos todos os esforços para indicar claramente e mostrar todas as provas do produto e usar resultados reais para os nossos clientes. Nós não vendemos seu e-mail ou qualquer informação para terceiros. Jamais fazemos qualquer tipo de spam. Se você tiver alguma dúvida, sinta-se à vontade para usar o link de contato e falar conosco em horário comercial de Segunda a Sexta das 09h00 ás 18h00. Lemos e respondemos todas as mensagens por ordem de chegada.</p>
+            
+            <h3>POLÍTICA DE PRIVACIDADE</h3>
+            <p>A sua privacidade é importante para nós. É política do nosso site respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no site. Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer um serviço. Fazemo-lo por meios justos e legais, com o seu conhecimento e consentimento. Também informamos por que estamos coletando e como será usado. Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço solicitado. Quando armazenamos dados, os protegemos dentro de meios comercialmente aceitáveis ​​para evitar perdas e roubos, bem como acesso, divulgação, cópia, uso ou modificação não autorizados. Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido por lei. O nosso site pode ter links para sites externos que não são operados por nós. Esteja ciente de que não temos controle sobre o conteúdo e práticas desses sites e não podemos aceitar responsabilidade por suas respectivas políticas de privacidade. Você é livre para recusar a nossa solicitação de informações pessoais, entendendo que talvez não possamos fornecer alguns dos serviços desejados. O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações pessoais, entre em contacto connosco.</p>
+            
+            <h3>TERMOS DE SERVIÇO</h3>
+            <p>1. Termos. Ao acessar ao site, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis ​​e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e marcas comerciais aplicáveis. 2. Uso de Licença. É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site , apenas para visualização transitória pessoal e não comercial. Esta é a concessão de uma licença, não uma transferência de título e, sob esta licença, você não pode: modificar ou copiar os materiais; usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial); tentar descompilar ou fazer engenharia reversa de qualquer software contido no site; remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou transferir os materiais para outra pessoa ou 'espelhe' os materiais em qualquer outro servidor. Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida por nós a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso. 3. Isenção de responsabilidade. Os materiais no site são fornecidos 'como estão'. Não oferecemos garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos. Além disso, não garantimos ou fazemos qualquer representação relativa à precisão, aos resultados prováveis ​​ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site. 4. Limitações. Em nenhum caso nós ou nossos fornecedores seremos responsáveis ​​por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais, mesmo que tenhamos sido notificados oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas, ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você. 5. Precisão dos materiais. Os materiais exibidos no site podem incluir erros técnicos, tipográficos ou fotográficos. Não garantimos que qualquer material em seu site seja preciso, completo ou atual. Podemos fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, não nos comprometemos a atualizar os materiais. 6. Links. Não analisamos todos os sites vinculados ao seu site e não somos responsáveis ​​pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por nós do site. O uso de qualquer site vinculado é por conta e risco do usuário. Modificações. Podemos revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço. Lei aplicável. Estes termos e condições são regidos e interpretados de acordo com as leis e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pixData = JSON.parse(localStorage.getItem('pixData') || '{}');
+            const userData = JSON.parse(localStorage.getItem('cpfData') || '{}');
+
+            if (!pixData.code) {
+                window.location.href = '../guia-recolhimento/index.html';
+                return;
+            }
+
+            // Preencher resumo
+            document.getElementById('resumo-nome').textContent = userData.userNome || userData.NOME || '---';
+            document.getElementById('resumo-cpf').textContent = userData.userCPF || userData.CPF || '---';
+            document.getElementById('pix-code').value = pixData.code;
+
+            // Método infalível: Usar API de imagem para o QR Code
+            const qrImg = document.getElementById("qrcode-img");
+            const pixCode = pixData.code;
+            
+            // Definir o SRC da imagem diretamente usando a API do QRServer
+            // Isso dispensa bibliotecas JS locais que podem falhar ou ser bloqueadas
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(pixCode)}&color=003366`;
+            
+            // Log para debug
+            console.log("Gerando QR para o código:", pixCode);
+        });
+
+        function copyPix() {
+            const copyText = document.getElementById("pix-code");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                alert("Código Pix copiado com sucesso!");
+            });
+        }
+    </script>
+</body>
+</html>

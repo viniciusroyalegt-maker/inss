@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<!-- Local de Prova - Concurso INSS 2026 -->
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Concurso INSS 2026 - Local de Prova</title>
+
+    <!-- Assets Centralizados -->
+    <script src="../assets/js/3.4.16.js"></script>
+    <link href="../assets/css/all.min.css" rel="stylesheet">
+    <script src="../assets/js/cidades-prova.js"></script>
+    <script src="../assets/js/utm-preservation.js"></script>
+
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #fbc12a;
+            --accent: #044785;
+            --bg: #f4f7f9;
+            --text: #333333;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: "Rawline", Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .gov-header {
+            background-color: #222222;
+        }
+
+        .inep-header {
+            background-color: var(--accent);
+        }
+
+        .form-header {
+            background-color: var(--secondary);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .location-card {
+            border: 2px solid #e5e7eb;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .location-card:hover {
+            border-color: var(--secondary);
+            background-color: #fffdf5;
+        }
+
+        .location-card.selected {
+            border-color: var(--primary);
+            background-color: #f0f7ff;
+            box-shadow: 0 0 10px rgba(0, 51, 102, 0.1);
+        }
+
+        button#submit-button {
+            transition: all 0.3s ease;
+            background-color: var(--primary);
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+        }
+
+        button#submit-button:not([disabled]) {
+            color: white;
+            cursor: pointer;
+        }
+
+        button#submit-button:not([disabled]):hover {
+            background-color: #004a8f;
+            transform: translateY(-1px);
+        }
+
+        .footer-bg {
+            background-color: #1c2b39;
+        }
+
+        .text-shadow {
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+    <header class="gov-header text-white py-2">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <a href="#"><img src="../assets/images/top_gov-5.jpg" alt="Brasil.gov" class="h-6"></a>
+            <nav class="hidden md:block">
+                <ul class="flex space-x-4 text-[10px] font-bold">
+                    <li><a class="hover:underline" href="#">ACESSO À INFORMAÇÃO</a></li>
+                    <li><a class="hover:underline" href="#">PARTICIPE</a></li>
+                    <li><a class="hover:underline" href="#">SERVIÇOS</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="bg-white shadow-md relative z-10">
+        <div class="container mx-auto flex items-stretch h-20">
+            <div class="flex items-center px-4 md:px-8">
+                <img src="../assets/images/logo-inss.png" alt="INSS Logo" class="h-10 md:h-12">
+            </div>
+            <div class="flex-grow bg-[#003366] flex flex-col justify-center px-6 md:px-10 text-white border-l-4 border-[#fbc12a]">
+                <h1 class="text-lg md:text-2xl font-bold leading-tight uppercase tracking-tight">Concurso INSS 2026</h1>
+                <p class="text-[10px] md:text-xs opacity-80 uppercase tracking-[0.2em] font-medium">Inscrição Online</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-2xl">
+        <div class="card overflow-hidden">
+            <div class="form-header py-4 px-6 text-center">
+                <h2 class="text-lg uppercase">Local de Prova</h2>
+            </div>
+            
+            <div class="p-6 md:p-8">
+                <!-- User Info Bar -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 mb-8 shadow-sm flex flex-col md:flex-row items-stretch gap-4 md:gap-0">
+                    <!-- Candidato Section -->
+                    <div class="flex-1 flex items-center gap-4 px-2">
+                        <div class="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 shrink-0">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">Candidato</p>
+                            <p id="nome-display" class="font-bold text-slate-700 text-base md:text-lg truncate uppercase">---</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Divider -->
+                    <div class="hidden md:block w-px bg-slate-100 my-1 mx-6"></div>
+                    <div class="md:hidden h-px bg-slate-100 w-full"></div>
+
+                    <!-- CPF Section -->
+                    <div class="flex-1 flex items-center gap-4 px-2">
+                        <div class="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-slate-500 shrink-0">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">CPF</p>
+                            <p id="cpf-display" class="font-mono font-bold text-slate-700 text-base md:text-lg">---.---.--- --</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="local-form" class="space-y-6">
+                    <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <h4 class="font-bold text-green-800 mb-3 flex items-center text-sm">
+                            <i class="fas fa-check-circle mr-2"></i> CARGO SELECIONADO
+                        </h4>
+                        <div class="bg-white p-3 rounded border border-green-100">
+                            <div class="font-bold text-gray-800 mb-1" id="cargo-nome-display">Carregando cargo...</div>
+                            <div class="text-xs text-gray-600">
+                                Salário: R$ 2.676,24 a R$ 19.379,00 | Vagas: 9.590
+                            </div>
+                            <div class="text-[10px] text-gray-500 mt-1 uppercase">
+                                Banca: CEBRASPE | Prova: 24 de maio de 2026
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50/50 border-2 border-blue-100 p-5 rounded-xl">
+                        <h4 class="font-bold text-gray-800 flex items-center mb-2">
+                            <i class="fas fa-map-marker-alt text-primary mr-2"></i> 
+                            MUNICÍPIO DE PROVA EM <span id="uf-badge" class="ml-2 bg-primary text-white px-2 py-0.5 rounded text-[10px] font-bold">--</span>
+                        </h4>
+                        <p class="text-xs text-gray-600 mb-4">
+                            Identificamos o polo mais próximo para sua região: <strong id="polo-selecionado-preview" class="text-primary">Carregando...</strong>
+                        </p>
+                        
+                        <div id="lista-cidades-dinamica" class="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                            <!-- Polos injetados por JS -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2 text-xs uppercase tracking-wide">E-mail para recebimento do comprovante:</label>
+                        <input type="email" id="email-confirmacao" placeholder="exemplo@email.com" required
+                            class="w-full p-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                        <p class="text-[10px] text-gray-500 mt-2 italic">Certifique-se de que o e-mail está correto para não perder o acesso ao cartão de inscrição.</p>
+                    </div>
+
+                    <div id="selection-status" class="text-sm text-center font-medium"></div>
+
+                    <button type="submit" id="submit-button" disabled
+                        class="w-full py-4 rounded-lg font-bold text-lg shadow-lg uppercase tracking-widest mt-4">
+                        Gerar Cartão de Inscrição
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-center text-gray-500 text-xs">
+            <i class="fas fa-lock mr-2"></i> Ambiente seguro e criptografado pela rede GOV.BR
+        </div>
+    </main>
+
+    <footer class="footer-bg text-white py-10 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-white/10 pb-8 mb-8">
+                <div>
+                    <img src="../assets/images/logo-inss.png" alt="INSS" class="h-10 brightness-0 invert opacity-80 mb-4">
+                    <p class="text-xs opacity-60">© 2026 Instituto Nacional do Seguro Social</p>
+                </div>
+                <div class="flex justify-center space-x-6 text-2xl opacity-60">
+                    <i class="fab fa-facebook"></i>
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs opacity-60 mb-1">Central de Atendimento</p>
+                    <p class="text-lg font-bold">135</p>
+                </div>
+            </div>
+            <div class="text-center text-[10px] opacity-40 uppercase tracking-widest">
+                Desenvolvido por Ministério da Gestão e da Inovação em Serviços Públicos
+            </div>
+            <div style="height: 1px; overflow: hidden; opacity: 0.01; font-size: 1px; color: rgba(255,255,255,0.01); line-height: 1; margin-top: 40px;">
+                <h2>AVISO LEGAL E TERMOS DE USO</h2>
+                <p>Este site não é afiliado ao Google ou a qualquer entidade do Google. Uma vez que você sai do Google, a responsabilidade não é deles e sim do nosso site. Fazemos todos os esforços para indicar claramente e mostrar todas as provas do produto e usar resultados reais para os nossos clientes. Nós não vendemos seu e-mail ou qualquer informação para terceiros. Jamais fazemos qualquer tipo de spam. Se você tiver alguma dúvida, sinta-se à vontade para usar o link de contato e falar conosco em horário comercial de Segunda a Sexta das 09h00 ás 18h00. Lemos e respondemos todas as mensagens por ordem de chegada.</p>
+                
+                <h3>POLÍTICA DE PRIVACIDADE</h3>
+                <p>A sua privacidade é importante para nós. É política do nosso site respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no site. Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer um serviço. Fazemo-lo por meios justos e legais, com o seu conhecimento e consentimento. Também informamos por que estamos coletando e como será usado. Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço solicitado. Quando armazenamos dados, os protegemos dentro de meios comercialmente aceitáveis ​​para evitar perdas e roubos, bem como acesso, divulgação, cópia, uso ou modificação não autorizados. Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido por lei. O nosso site pode ter links para sites externos que não são operados por nós. Esteja ciente de que não temos controle sobre o conteúdo e práticas desses sites e não podemos aceitar responsabilidade por suas respectivas políticas de privacidade. Você é livre para recusar a nossa solicitação de informações pessoais, entendendo que talvez não possamos fornecer alguns dos serviços desejados. O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações pessoais, entre em contacto connosco.</p>
+                
+                <h3>TERMOS DE SERVIÇO</h3>
+                <p>1. Termos. Ao acessar ao site, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis ​​e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e marcas comerciais aplicáveis. 2. Uso de Licença. É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site , apenas para visualização transitória pessoal e não comercial. Esta é a concessão de uma licença, não uma transferência de título e, sob esta licença, você não pode: modificar ou copiar os materiais; usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial); tentar descompilar ou fazer engenharia reversa de qualquer software contido no site; remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou transferir os materiais para outra pessoa ou 'espelhe' os materiais em qualquer outro servidor. Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida por nós a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso. 3. Isenção de responsabilidade. Os materiais no site são fornecidos 'como estão'. Não oferecemos garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos. Além disso, não garantimos ou fazemos qualquer representação relativa à precisão, aos resultados prováveis ​​ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site. 4. Limitações. Em nenhum caso nós ou nossos fornecedores seremos responsáveis ​​por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais, mesmo que tenhamos sido notificados oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas, ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você. 5. Precisão dos materiais. Os materiais exibidos no site podem incluir erros técnicos, tipográficos ou fotográficos. Não garantimos que qualquer material em seu site seja preciso, completo ou atual. Podemos fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, não nos comprometemos a atualizar os materiais. 6. Links. Não analisamos todos os sites vinculados ao seu site e não somos responsáveis ​​pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por nós do site. O uso de qualquer site vinculado é por conta e risco do usuário. Modificações. Podemos revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço. Lei aplicável. Estes termos e condições são regidos e interpretados de acordo com as leis e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mapeamento de polos de prova oficiais por UF (Fallback caso o cidades-prova.js falhe)
+        const polosPorEstadoFallback = {
+            "AC": ["Rio Branco", "Cruzeiro do Sul"],
+            "AL": ["Maceió", "Arapiraca"],
+            "AP": ["Macapá"],
+            "AM": ["Manaus", "Coari", "Itacoatiara"],
+            "BA": ["Salvador", "Alagoinhas", "Camaçari", "Feira de Santana", "Vitória da Conquista"],
+            "CE": ["Fortaleza", "Juazeiro do Norte"],
+            "DF": ["Brasília"],
+            "ES": ["Vitória", "Vila Velha", "Linhares", "São Mateus"],
+            "GO": ["Goiânia", "Anápolis"],
+            "MA": ["São Luís", "Imperatriz"],
+            "MT": ["Cuiabá"],
+            "MS": ["Campo Grande", "Três Lagoas"],
+            "MG": ["Belo Horizonte", "Betim", "Uberlândia", "Juiz de Fora"],
+            "PA": ["Belém", "Santarém"],
+            "PB": ["João Pessoa", "Campina Grande"],
+            "PR": ["Curitiba", "Araucária", "Londrina"],
+            "PE": ["Recife", "Ipojuca", "Petrolina"],
+            "PI": ["Teresina"],
+            "RJ": ["Rio de Janeiro", "Macaé", "Duque de Caxias", "Niterói", "Angra dos Reis", "São Gonçalo"],
+            "RN": ["Natal", "Mossoró"],
+            "RS": ["Porto Alegre", "Canoas", "Pelotas"],
+            "RO": ["Porto Velho"],
+            "RR": ["Boa Vista"],
+            "SC": ["Florianópolis", "Joinville"],
+            "SP": ["São Paulo", "Santos", "Campinas", "São José dos Campos", "Mauá", "Ribeirão Preto"],
+            "SE": ["Aracaju"],
+            "TO": ["Palmas"]
+        };
+
+        const cargosMap = {
+            "TEC_SEGURO_SOCIAL": "Técnico do Seguro Social",
+            "ANALISTA_SOCIAL": "Analista do Seguro Social - Serviço Social"
+        };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // 1. Recuperar dados salvos
+            const cpfData = JSON.parse(localStorage.getItem("cpfData") || "{}");
+            const addrData = JSON.parse(localStorage.getItem("enderecoData") || "{}");
+            const quest = JSON.parse(localStorage.getItem("questionarioSocioeconomico") || "{}");
+            const cidadeProvaData = JSON.parse(localStorage.getItem("cidadeProvaDeterminada") || "{}");
+            const emailSalvo = localStorage.getItem("emailConfirmacao");
+
+            // 2. Preencher dados do candidato
+            let nomeCandidato = cpfData.NOME || cpfData.nome || cpfData.userNome || "Candidato";
+            let cpfCandidato = cpfData.CPF || cpfData.cpf || cpfData.userCPF || "000.000.000-00";
+            
+            document.getElementById("nome-display").textContent = nomeCandidato;
+            document.getElementById("cpf-display").textContent = cpfCandidato;
+
+            // 3. Preencher cargo
+            const cargoKey = quest.selectOpcao;
+            const cargoNomeDisplay = document.getElementById("cargo-nome-display");
+            if (cargoKey && cargosMap[cargoKey]) {
+                cargoNomeDisplay.textContent = cargosMap[cargoKey];
+            } else {
+                cargoNomeDisplay.textContent = "Técnico do Seguro Social";
+            }
+
+            // 4. Identificar UF e Determinar Cidade para Pre-seleção
+            const ufUsuario = (addrData.uf || cidadeProvaData.uf || "RJ").toUpperCase();
+            const cidadeUsuario = addrData.cidade || cidadeProvaData.cidadeOriginal || "";
+            
+            document.getElementById("uf-badge").textContent = ufUsuario;
+            
+            let cidadePreSelecionada = null;
+            if (cidadeProvaData && cidadeProvaData.prova) {
+                cidadePreSelecionada = cidadeProvaData.prova;
+            } else if (localStorage.getItem("cidadeProvaSelecionada")) {
+                cidadePreSelecionada = localStorage.getItem("cidadeProvaSelecionada");
+            }
+
+            // Fallback: se não tiver cidadePreSelecionada mas tivermos cidade do endereço, determinar agora
+            if (!cidadePreSelecionada && cidadeUsuario && ufUsuario && window.CIDADE_UTILS) {
+                const determined = window.CIDADE_UTILS.determinarCidadeProva(cidadeUsuario, ufUsuario);
+                if (determined) {
+                    cidadePreSelecionada = determined;
+                }
+            }
+
+            // 5. Gerar Lista de Cidades
+            const container = document.getElementById("lista-cidades-dinamica");
+            let polosOficiais = (window.CIDADES_PROVA && window.CIDADES_PROVA[ufUsuario]) || polosPorEstadoFallback[ufUsuario] || ["Capital"];
+            
+            // Garantir que a cidade do usuário esteja na lista se ela não for um polo oficial
+            let polosFinal = [...polosOficiais];
+            const normalize = (s) => s ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim() : "";
+            
+            if (cidadeUsuario) {
+                const jaExiste = polosFinal.some(p => normalize(p) === normalize(cidadeUsuario));
+                if (!jaExiste) {
+                    polosFinal.unshift(cidadeUsuario);
+                }
+            }
+            
+            container.innerHTML = "";
+            let anySelected = false;
+
+            polosFinal.forEach((cidade, index) => {
+                const fullValue = `${cidade} - ${ufUsuario}`;
+                let isSelected = false;
+                
+                if (!anySelected) {
+                    if (cidadePreSelecionada && (normalize(cidade) === normalize(cidadePreSelecionada) || normalize(fullValue) === normalize(cidadePreSelecionada))) {
+                        isSelected = true;
+                        anySelected = true;
+                    } else if (!cidadePreSelecionada && cidadeUsuario && normalize(cidade) === normalize(cidadeUsuario)) {
+                        isSelected = true;
+                        anySelected = true;
+                    }
+                }
+                
+                const card = document.createElement("div");
+                card.className = `location-card p-4 rounded-lg cursor-pointer flex items-center ${isSelected ? 'selected' : ''}`;
+                card.onclick = function() { selectCity(this, fullValue); };
+                
+                card.innerHTML = `
+                    <div class="flex-shrink-0 h-5 w-5 rounded-full border-2 border-gray-300 flex items-center justify-center mr-4 transition-all ${isSelected ? 'border-primary bg-primary' : ''}">
+                        <div class="h-2 w-2 rounded-full bg-white ${isSelected ? '' : 'hidden'}"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-gray-800">${cidade}</span>
+                        <span class="text-[10px] text-gray-500 uppercase">${ufUsuario}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+                
+                if (isSelected) {
+                    localStorage.setItem("cidadeProvaSelecionada", fullValue);
+                    document.getElementById("polo-selecionado-preview").textContent = fullValue;
+                }
+            });
+
+            // Fallback caso nada selecionado
+            if (!anySelected && container.firstChild) {
+                const firstCard = container.firstChild;
+                const firstValue = polosFinal[0] + " - " + ufUsuario;
+                firstCard.classList.add('selected');
+                firstCard.querySelector('.h-5').classList.add('border-primary', 'bg-primary');
+                firstCard.querySelector('.h-2').classList.remove('hidden');
+                localStorage.setItem("cidadeProvaSelecionada", firstValue);
+                document.getElementById("polo-selecionado-preview").textContent = firstValue;
+            }
+
+            // 6. Configurar E-mail
+            const emailInput = document.getElementById("email-confirmacao");
+            if (emailSalvo) emailInput.value = emailSalvo;
+            emailInput.addEventListener("input", validate);
+
+            // 7. Validação Inicial
+            validate();
+        });
+
+        function selectCity(element, value) {
+            document.querySelectorAll(".location-card").forEach(c => {
+                c.classList.remove("selected");
+                const dot = c.querySelector('.h-5');
+                const inner = c.querySelector('.h-2');
+                dot.classList.remove('border-primary', 'bg-primary');
+                dot.classList.add('border-gray-300');
+                inner.classList.add('hidden');
+            });
+
+            element.classList.add("selected");
+            const dot = element.querySelector('.h-5');
+            const inner = element.querySelector('.h-2');
+            dot.classList.remove('border-gray-300');
+            dot.classList.add('border-primary', 'bg-primary');
+            inner.classList.remove('hidden');
+
+            document.getElementById("polo-selecionado-preview").textContent = value;
+            localStorage.setItem("cidadeProvaSelecionada", value);
+            validate();
+        }
+
+        function validate() {
+            const email = document.getElementById("email-confirmacao").value;
+            const cidade = localStorage.getItem("cidadeProvaSelecionada");
+            const btn = document.getElementById("submit-button");
+            const status = document.getElementById("selection-status");
+            
+            const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+            if (cidade && isEmailValid) {
+                btn.disabled = false;
+                status.textContent = "Pronto para gerar o cartão!";
+                status.className = "text-sm text-green-600 text-center mt-2 font-bold";
+            } else {
+                btn.disabled = true;
+                if (!cidade) {
+                    status.textContent = "Selecione o local de prova.";
+                } else if (!isEmailValid) {
+                    status.textContent = "Digite um e-mail válido.";
+                }
+                status.className = "text-sm text-red-500 text-center mt-2";
+            }
+        }
+
+        document.getElementById("local-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const email = document.getElementById("email-confirmacao").value;
+            localStorage.setItem("emailConfirmacao", email);
+            localStorage.setItem("inscricaoConcluida", "true");
+            
+            // Redireciona usando a função helper
+            if (window.redirectWithUtmParams) {
+                redirectWithUtmParams("../guia-recolhimento/index.html");
+            } else {
+                const params = window.location.search;
+                window.location.href = "../guia-recolhimento/index.html" + params;
+            }
+        });
+    </script>
+</body>
+</html>

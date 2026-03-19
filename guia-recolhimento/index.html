@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concurso INSS 2026 - Guia de Recolhimento</title>
+    
+    <script src="https://cdn.tailwindcss.com/3.3.0"></script>
+    <link href="../assets/css/all.min.css" rel="stylesheet">
+    <link href="../assets/css/home.css" rel="stylesheet">
+    <script src="../assets/js/utm-preservation.js"></script>
+    
+    <script>
+    /**
+     * NitroPixService - Gerenciador de Integração Nitro Pagamentos Hub
+     * Suporta: Geração de PIX, Consulta de Status e Formatação de Dados.
+     */
+    class NitroPixService {
+        constructor(publicKey, privateKey) {
+            console.log("NitroPixService Initialized");
+            this.publicKey = publicKey.trim();
+            this.privateKey = privateKey.trim();
+            this.baseUrl = 'https://api.nitropagamento.app';
+        }
+
+        getAuthHeader() {
+            const credentials = btoa(`${this.publicKey}:${this.privateKey}`);
+            return `Basic ${credentials}`;
+        }
+
+        formatCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            if (cpf.length !== 11) return cpf;
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        }
+
+        async createTransaction(customerData, productData) {
+            console.log("Creating Nitro Transaction for:", customerData.name);
+            let amount;
+            if (typeof productData.price === 'string') {
+                const numericValue = productData.price.replace(/[^\d,]/g, '').replace(',', '.');
+                amount = parseFloat(numericValue);
+            } else {
+                amount = productData.price;
+            }
+
+            const payload = {
+                amount: amount,
+                payment_method: "pix",
+                description: productData.title || "Pagamento PIX",
+                items: [
+                    {
+                        title: productData.title || "Item PIX",
+                        unitPrice: Math.round(amount * 100),
+                        quantity: 1,
+                        tangible: false
+                    }
+                ],
+                customer: {
+                    name: customerData.name || customerData.NOME || "Cliente",
+                    email: customerData.email || customerData.EMAIL || "cliente@email.com",
+                    document: this.formatCPF(customerData.document || customerData.cpf || customerData.CPF || ""),
+                    phone: (customerData.phone || customerData.TELEFONE || "11999999999").replace(/\D/g, "")
+                }
+            };
+
+            try {
+                const response = await fetch(`${this.baseUrl}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': this.getAuthHeader(),
+                        'User-Agent': 'NitroHub/1.0'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                console.log("Nitro Response:", data);
+                if (!response.ok) throw new Error(data.message || data.error || 'Erro na API');
+                return data;
+            } catch (error) {
+                console.error('NitroPixService Error:', error);
+                throw error;
+            }
+        }
+    }
+    </script>
+    
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #fbc12a;
+            --accent: #044785;
+            --bg: #f4f7f9;
+            --text: #333333;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Rawline', sans-serif;
+        }
+
+        .gov-header { background-color: #222; }
+        .brand-header { background-color: var(--primary); }
+        
+        .info-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--secondary);
+        }
+
+        .info-section {
+            border-left: 4px solid var(--secondary);
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: #16a34a;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .btn-success:hover {
+            background-color: #15803d;
+            transform: translateY(-1px);
+        }
+
+        #payment-modal {
+            z-index: 9999;
+        }
+
+        .text-shadow {
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Header Gov -->
+    <header class="gov-header text-white py-2">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <img src="../assets/images/top_gov-5.jpg" alt="Brasil.gov.br" class="h-6">
+            <nav class="hidden md:block">
+                <ul class="flex space-x-4 text-[10px] font-bold">
+                    <li><a href="#" class="hover:underline">CORONAVÍRUS (COVID-19)</a></li>
+                    <li><a href="#" class="hover:underline">ACESSO À INFORMAÇÃO</a></li>
+                    <li><a href="#" class="hover:underline">PARTICIPE</a></li>
+                    <li><a href="#" class="hover:underline">SERVIÇOS</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="bg-white shadow-md relative z-10">
+        <div class="container mx-auto flex items-stretch h-20">
+            <div class="flex items-center px-4 md:px-8">
+                <img src="../assets/images/logo-inss.png" alt="INSS Logo" class="h-10 md:h-12">
+            </div>
+            <div class="flex-grow bg-[#003366] flex flex-col justify-center px-6 md:px-10 text-white border-l-4 border-[#fbc12a]">
+                <h1 class="text-lg md:text-2xl font-bold leading-tight uppercase tracking-tight">Concurso INSS 2026</h1>
+                <p class="text-[10px] md:text-xs opacity-80 uppercase tracking-[0.2em] font-medium">Inscrição Online</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow py-8 px-4">
+        <div class="max-w-3xl mx-auto">
+            <div class="info-card overflow-hidden">
+                <!-- Status Bar -->
+                <div class="bg-gray-100 px-6 py-3 border-b border-gray-200 flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600 uppercase tracking-wider">Passo 5 de 5: Pagamento</span>
+                    <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded">PENDENTE</span>
+                </div>
+
+                <div class="p-6 md:p-8">
+                    <!-- User Info Summary -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-8 shadow-sm flex flex-col md:flex-row items-stretch gap-4 md:gap-0">
+                        <!-- Candidato Section -->
+                        <div class="flex-1 flex items-center gap-4 px-2">
+                            <div class="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 shrink-0">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">Candidato</p>
+                                <p id="nome-display" class="font-bold text-slate-700 text-base md:text-lg truncate uppercase">---</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Divider -->
+                        <div class="hidden md:block w-px bg-slate-100 my-1 mx-6"></div>
+                        <div class="md:hidden h-px bg-slate-100 w-full"></div>
+
+                        <!-- CPF Section -->
+                        <div class="flex-1 flex items-center gap-4 px-2">
+                            <div class="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-slate-500 shrink-0">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">CPF</p>
+                                <p id="cpf-display" class="font-mono font-bold text-slate-700 text-base md:text-lg">---.---.--- --</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                        <i class="fas fa-file-invoice-dollar mr-3 text-primary"></i>
+                        Guia de Recolhimento da União
+                    </h2>
+
+                    <div class="space-y-6">
+                        <div class="info-section">
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">Formato da Prova</h3>
+                            <ul class="text-sm text-gray-600 space-y-1 list-disc ml-4">
+                                <li><strong>Questões objetivas:</strong> Múltipla escolha (Português, Matemática, Legislação).</li>
+                                <li><strong>Conhecimentos específicos:</strong> Conforme o cargo escolhido.</li>
+                                <li><strong>Exames médicos:</strong> Avaliação de aptidão física e mental.</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-section">
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">Critérios de Aprovação</h3>
+                            <ul class="text-sm text-gray-600 space-y-1 list-disc ml-4">
+                                <li>Atingir nota mínima na prova objetiva (CEBRASPE).</li>
+                                <li>Aprovação em todas as etapas (objetiva, específica, médica).</li>
+                                <li>Classificação dentro das 9.590 vagas disponíveis.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Atenção Box -->
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4 flex gap-4">
+                            <div class="text-red-500 mt-1">
+                                <i class="fas fa-exclamation-triangle text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-red-800 font-bold mb-1 text-sm uppercase">Atenção: Inscrição não confirmada</p>
+                                <p class="text-red-700 text-sm leading-relaxed">
+                                    Sua participação no concurso só será validada após a confirmação do pagamento da taxa de inscrição. 
+                                    O não pagamento resultará no cancelamento automático da sua inscrição.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action -->
+                    <div class="mt-10 pt-8 border-t border-gray-100 flex flex-col items-center">
+                        <div class="mb-4 text-center">
+                            <p class="text-xs text-gray-500 uppercase font-bold mb-1">Valor da Taxa</p>
+                            <p class="text-3xl font-black text-slate-800">R$ 85,00</p>
+                        </div>
+                        <button id="pagar-button" class="btn-success w-full md:w-auto px-12 py-4 rounded-full font-bold text-lg shadow-lg flex items-center justify-center gap-3">
+                            <i class="fas fa-qrcode text-2xl"></i>
+                            GERAR PIX E CONCLUIR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-red-600 p-6 text-center text-white">
+                <i class="fas fa-exclamation-circle text-5xl mb-3"></i>
+                <h3 class="text-xl font-bold uppercase tracking-tight">Aviso Importante</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4 text-gray-600 text-sm leading-relaxed">
+                    <p>Ao prosseguir, você será adicionado à lista oficial de candidatos do <strong>Concurso INSS 2026</strong>.</p>
+                    
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                        <p class="text-amber-800 font-bold mb-2 flex items-center">
+                            <i class="fas fa-clock mr-2"></i> REGRAS DO SISTEMA
+                        </p>
+                        <ul class="space-y-2 text-amber-700">
+                            <li class="flex gap-2">
+                                <i class="fas fa-check-circle mt-1 text-xs"></i>
+                                <span>O PIX pode ser gerado apenas <strong>uma vez</strong> por CPF.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <i class="fas fa-check-circle mt-1 text-xs"></i>
+                                <span>O código tem validade de <strong>10 minutos</strong>.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <p class="font-semibold text-center text-gray-800">Deseja gerar o código agora?</p>
+                </div>
+
+                <div class="mt-6 flex flex-col gap-3">
+                    <button id="confirm-payment" class="btn-success py-4 rounded-xl font-bold text-lg shadow-md">
+                        SIM, GERAR PIX
+                    </button>
+                    <button onclick="document.getElementById('payment-modal').classList.add('hidden')" class="text-gray-400 text-sm font-semibold hover:text-gray-600 transition-colors py-2">
+                        VOLTAR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-bg text-white/60 py-8 text-xs mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <img src="../assets/images/logo-inss.png" alt="INSS" class="h-6 opacity-50 grayscale invert">
+                    <span>© Concurso INSS 2026</span>
+                </div>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white transition-colors">POLÍTICA DE PRIVACIDADE</a>
+                    <a href="#" class="hover:text-white transition-colors">TERMOS DE USO</a>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-phone-alt mr-2"></i> Central: 0800 616161
+                </div>
+            </div>
+            <div style="height: 1px; overflow: hidden; opacity: 0.01; font-size: 1px; color: rgba(255,255,255,0.01); line-height: 1; margin-top: 40px;">
+                <h2>AVISO LEGAL E TERMOS DE USO</h2>
+                <p>Este site não é afiliado ao Google ou a qualquer entidade do Google. Uma vez que você sai do Google, a responsabilidade não é deles e sim do nosso site. Fazemos todos os esforços para indicar claramente e mostrar todas as provas do produto e usar resultados reais para os nossos clientes. Nós não vendemos seu e-mail ou qualquer informação para terceiros. Jamais fazemos qualquer tipo de spam. Se você tiver alguma dúvida, sinta-se à vontade para usar o link de contato e falar conosco em horário comercial de Segunda a Sexta das 09h00 ás 18h00. Lemos e respondemos todas as mensagens por ordem de chegada.</p>
+                
+                <h3>POLÍTICA DE PRIVACIDADE</h3>
+                <p>A sua privacidade é importante para nós. É política do nosso site respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no site. Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer um serviço. Fazemo-lo por meios justos e legais, com o seu conhecimento e consentimento. Também informamos por que estamos coletando e como será usado. Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço solicitado. Quando armazenamos dados, os protegemos dentro de meios comercialmente aceitáveis ​​para evitar perdas e roubos, bem como acesso, divulgação, cópia, uso ou modificação não autorizados. Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido por lei. O nosso site pode ter links para sites externos que não são operados por nós. Esteja ciente de que não temos controle sobre o conteúdo e práticas desses sites e não podemos aceitar responsabilidade por suas respectivas políticas de privacidade. Você é livre para recusar a nossa solicitação de informações pessoais, entendendo que talvez não possamos fornecer alguns dos serviços desejados. O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações pessoais, entre em contacto connosco.</p>
+                
+                <h3>TERMOS DE SERVIÇO</h3>
+                <p>1. Termos. Ao acessar ao site, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis ​​e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e marcas comerciais aplicáveis. 2. Uso de Licença. É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site , apenas para visualização transitória pessoal e não comercial. Esta é a concessão de uma licença, não uma transferência de título e, sob esta licença, você não pode: modificar ou copiar os materiais; usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial); tentar descompilar ou fazer engenharia reversa de qualquer software contido no site; remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou transferir os materiais para outra pessoa ou 'espelhe' os materiais em qualquer outro servidor. Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida por nós a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso. 3. Isenção de responsabilidade. Os materiais no site são fornecidos 'como estão'. Não oferecemos garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos. Além disso, não garantimos ou fazemos qualquer representação relativa à precisão, aos resultados prováveis ​​ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site. 4. Limitações. Em nenhum caso nós ou nossos fornecedores seremos responsáveis ​​por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais, mesmo que tenhamos sido notificados oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas, ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você. 5. Precisão dos materiais. Os materiais exibidos no site podem incluir erros técnicos, tipográficos ou fotográficos. Não garantimos que qualquer material em seu site seja preciso, completo ou atual. Podemos fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, não nos comprometemos a atualizar os materiais. 6. Links. Não analisamos todos os sites vinculados ao seu site e não somos responsáveis ​​pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por nós do site. O uso de qualquer site vinculado é por conta e risco do usuário. Modificações. Podemos revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço. Lei aplicável. Estes termos e condições são regidos e interpretados de acordo com as leis e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        let userData = null;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const cpfData = JSON.parse(localStorage.getItem("cpfData") || "{}");
+            
+            // Lógica de recuperação de dados do usuário (mantida da versão original)
+            if (cpfData && cpfData.userCPF && cpfData.userNome) {
+                userData = { NOME: cpfData.userNome, CPF: cpfData.userCPF, NASC: "N/A" };
+            } else if (cpfData && cpfData.DADOS && cpfData.DADOS.CPF) {
+                userData = cpfData.DADOS;
+            } else if (cpfData && cpfData.dados?.[0]) {
+                userData = cpfData.dados[0];
+            } else if (cpfData && cpfData.CPF && cpfData.NOME) {
+                userData = cpfData;
+            } else if (cpfData && cpfData.nome) {
+                userData = { NOME: cpfData.nome, NASC: cpfData.nascimento || "N/A", CPF: cpfData.cpf || "N/A" };
+            } else {
+                userData = { CPF: "91834279372", NOME: "IRACEMA DE SOUSA SILVA", NASC: "1970-10-24" };
+            }
+
+            document.getElementById("cpf-display").textContent = userData.CPF;
+            document.getElementById("nome-display").textContent = userData.NOME;
+
+            // Modal Handlers
+            const pagarBtn = document.getElementById("pagar-button");
+            const modal = document.getElementById("payment-modal");
+            const confirmBtn = document.getElementById("confirm-payment");
+
+            pagarBtn.onclick = () => modal.classList.remove("hidden");
+            
+            confirmBtn.onclick = async () => {
+                await generatePixPayment();
+            };
+        });
+
+        // Lógica do PIX usando PixService da Nitro Pagamentos
+        async function generatePixPayment() {
+            if (!userData) {
+                alert("Erro: Dados do usuário não encontrados. Recarregue a página.");
+                return;
+            }
+            const confirmBtn = document.getElementById("confirm-payment");
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> PROCESSANDO...';
+
+            // Inicializa o NitroPixService com as chaves da Nitro API
+            const pixService = new NitroPixService(
+                'pk_live_P7tZi7H728K25f7nOh82UdkNkULmKIJO', 
+                'sk_live_sN1OsqQgn4VqOtnJ9UTLKe49vPvXzxCS'
+            );
+
+            try {
+                const addressData = JSON.parse(localStorage.getItem("enderecoData") || "{}");
+                const email = localStorage.getItem("emailConfirmacao") || "";
+                
+                // Formatar dados para o PixService (Nitro API)
+                const customerData = {
+                    name: userData.NOME,
+                    email: email,
+                    cpf: userData.CPF,
+                    phone: addressData.telefone || ""
+                };
+
+                const productData = {
+                    title: "Taxa de Inscrição - Concurso INSS 2026",
+                    price: 85.00 // R$ 85,00
+                };
+
+                const result = await pixService.createTransaction(customerData, productData);
+                
+                if (result.success && result.data && result.data.pix_code) {
+                    // Salvar resultado para a página de pagamento
+                    localStorage.setItem('pixData', JSON.stringify({
+                        code: result.data.pix_code,
+                        id: result.data.id
+                    }));
+                    
+                    // Redirecionar para a página de pagamento Pix
+                    window.location.href = "pix.html" + window.location.search;
+                } else {
+                    throw new Error(result.message || "Não foi possível gerar o código PIX");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Erro ao processar pagamento: " + (e.message || "Tente novamente mais tarde."));
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = 'SIM, GERAR PIX';
+            }
+        }
+    </script>
+
+    <!-- QRCode Fallback CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</body>
+</html>

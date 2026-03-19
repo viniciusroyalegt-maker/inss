@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<!-- Endereço - Concurso INSS 2026 -->
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Concurso INSS 2026 - Endereço</title>
+    
+    <!-- Assets Centralizados -->
+    <script src="../assets/js/3.4.16.js"></script>
+    <link href="../assets/css/all.min.css" rel="stylesheet">
+    <script src="../assets/js/utm-preservation.js"></script>
+    <script src="../assets/js/cidades-prova.js"></script>
+
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #fbc12a;
+            --accent: #044785;
+            --bg: #f4f7f9;
+            --text: #333333;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: "Rawline", Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .gov-header {
+            background-color: #222222;
+        }
+
+        .inep-header {
+            background-color: var(--accent);
+        }
+
+        .form-header {
+            background-color: var(--secondary);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.25rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #004a8f;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .footer-bg {
+            background-color: #1c2b39;
+        }
+
+        .hidden { display: none; }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const cpfData = JSON.parse(localStorage.getItem("cpfData") || "{}");
+            const testUserData = {
+                CPF: "918.342.793-72",
+                NOME: "IRACEMA DE SOUSA SILVA"
+            };
+
+            let userData;
+            if (cpfData.NOME && (cpfData.CPF || cpfData.userCPF)) {
+                userData = {
+                    NOME: cpfData.NOME,
+                    CPF: cpfData.CPF || cpfData.userCPF
+                };
+            } else if (cpfData.nome && cpfData.cpf) {
+                userData = { NOME: cpfData.nome, CPF: cpfData.cpf };
+            } else {
+                userData = testUserData;
+            }
+
+            document.getElementById("cpf-display").textContent = userData.CPF;
+            document.getElementById("nome-display").textContent = userData.NOME;
+
+            const cepInput = document.getElementById("cep");
+            let typingTimer;
+
+            cepInput.addEventListener("input", function () {
+                formatarCep(this);
+                clearTimeout(typingTimer);
+                const cep = this.value.replace(/\D/g, "");
+                if (cep.length === 8) {
+                    typingTimer = setTimeout(() => buscarEnderecoPorCep(cep), 300);
+                }
+            });
+
+            document.getElementById("telefone").addEventListener("input", function() {
+                formatarTelefone(this);
+            });
+
+            const form = document.getElementById("endereco-form");
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const endereco = {
+                    cep: document.getElementById("cep").value,
+                    logradouro: document.getElementById("logradouro").value,
+                    numero: document.getElementById("numero").value,
+                    complemento: document.getElementById("complemento").value,
+                    bairro: document.getElementById("bairro").value,
+                    cidade: document.getElementById("cidade").value,
+                    uf: document.getElementById("uf").value,
+                    telefone: document.getElementById("telefone").value,
+                };
+
+                localStorage.setItem("enderecoData", JSON.stringify(endereco));
+                redirectWithUtmParams("../questionario-socioeconomico/index.html");
+            });
+
+            // Monitorar todos os campos para validação do botão
+            const fields = ["cep", "logradouro", "numero", "bairro", "cidade", "uf", "telefone"];
+            fields.forEach(id => {
+                document.getElementById(id).addEventListener("input", validateForm);
+            });
+        });
+
+        function validateForm() {
+            const required = ["cep", "logradouro", "numero", "bairro", "cidade", "uf", "telefone"];
+            let isValid = true;
+            required.forEach(id => {
+                const val = document.getElementById(id).value.trim();
+                if (!val) isValid = false;
+                if (id === "cep" && !/^\d{5}-\d{3}$/.test(val)) isValid = false;
+                if (id === "telefone" && val.length < 14) isValid = false;
+            });
+            document.getElementById("submit-button").disabled = !isValid;
+        }
+
+        async function buscarEnderecoPorCep(cep) {
+            const loading = document.getElementById("loading-cep");
+            loading.classList.remove("hidden");
+            
+            const apis = [
+                { url: `https://viacep.com.br/ws/${cep}/json/`, parse: (d) => ({ log: d.logradouro, bai: d.bairro, cid: d.localidade, uf: d.uf }) },
+                { url: `https://brasilapi.com.br/api/cep/v1/${cep}`, parse: (d) => ({ log: d.street, bai: d.neighborhood, cid: d.city, uf: d.state }) }
+            ];
+
+            for (const api of apis) {
+                try {
+                    const res = await fetch(api.url);
+                    if (res.ok) {
+                        const raw = await res.json();
+                        const data = api.parse(raw);
+                        if (data.cid) {
+                            document.getElementById("logradouro").value = data.log || "";
+                            document.getElementById("bairro").value = data.bai || "";
+                            document.getElementById("cidade").value = data.cid || "";
+                            document.getElementById("uf").value = data.uf || "";
+                            
+                            // Determinar cidade de prova
+                            if (window.CIDADE_UTILS) {
+                                const cp = window.CIDADE_UTILS.determinarCidadeProva(data.cid, data.uf);
+                                if (cp) localStorage.setItem("cidadeProvaDeterminada", JSON.stringify({ original: data.cid, prova: cp, uf: data.uf }));
+                            }
+                            
+                            document.getElementById("numero").focus();
+                            break;
+                        }
+                    }
+                } catch (e) {}
+            }
+            loading.classList.add("hidden");
+            validateForm();
+        }
+
+        function formatarCep(i) {
+            let v = i.value.replace(/\D/g, "");
+            if (v.length > 5) v = v.replace(/^(\d{5})(\d)/, "$1-$2");
+            i.value = v.substring(0, 9);
+        }
+
+        function formatarTelefone(i) {
+            let v = i.value.replace(/\D/g, "");
+            if (v.length > 11) v = v.substring(0, 11);
+            if (v.length > 2) v = "(" + v.substring(0, 2) + ") " + v.substring(2);
+            if (v.length > 9) v = v.substring(0, 10) + "-" + v.substring(10);
+            i.value = v;
+        }
+    </script>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="gov-header text-white py-2">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <a href="#"><img src="../assets/images/top_gov-5.jpg" alt="Brasil.gov" class="h-6"></a>
+            <nav class="hidden md:block">
+                <ul class="flex space-x-4 text-[10px] font-bold">
+                    <li><a class="hover:underline" href="#">ACESSO À INFORMAÇÃO</a></li>
+                    <li><a class="hover:underline" href="#">PARTICIPE</a></li>
+                    <li><a class="hover:underline" href="#">SERVIÇOS</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="bg-white shadow-md relative z-10">
+        <div class="container mx-auto flex items-stretch h-20">
+            <div class="flex items-center px-4 md:px-8">
+                <img src="../assets/images/logo-inss.png" alt="INSS Logo" class="h-10 md:h-12">
+            </div>
+            <div class="flex-grow bg-[#003366] flex flex-col justify-center px-6 md:px-10 text-white border-l-4 border-[#fbc12a]">
+                <h1 class="text-lg md:text-2xl font-bold leading-tight uppercase tracking-tight">Concurso INSS 2026</h1>
+                <p class="text-[10px] md:text-xs opacity-80 uppercase tracking-[0.2em] font-medium">Inscrição Online</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-3xl">
+        <div class="card overflow-hidden">
+            <div class="form-header py-4 px-6 text-center">
+                <h2 class="text-lg uppercase tracking-wide">Cadastro de Endereço</h2>
+            </div>
+            
+            <div class="p-6 md:p-8">
+                <!-- User Info Bar -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 mb-8 shadow-sm flex flex-col md:flex-row items-stretch gap-4 md:gap-0">
+                    <!-- Candidato Section -->
+                    <div class="flex-1 flex items-center gap-4 px-2">
+                        <div class="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 shrink-0">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">Candidato</p>
+                            <p id="nome-display" class="font-bold text-slate-700 text-base md:text-lg truncate uppercase">---</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Divider -->
+                    <div class="hidden md:block w-px bg-slate-100 my-1 mx-6"></div>
+                    <div class="md:hidden h-px bg-slate-100 w-full"></div>
+
+                    <!-- CPF Section -->
+                    <div class="flex-1 flex items-center gap-4 px-2">
+                        <div class="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center text-slate-500 shrink-0">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-0.5">CPF</p>
+                            <p id="cpf-display" class="font-mono font-bold text-slate-700 text-base md:text-lg">---.---.--- --</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="endereco-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="input-group">
+                            <label for="cep">CEP <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input type="text" id="cep" placeholder="00000-000" maxlength="9" required>
+                                <div id="loading-cep" class="hidden absolute right-3 top-3">
+                                    <i class="fas fa-spinner fa-spin text-primary"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 input-group">
+                            <label for="logradouro">Logradouro <span class="text-red-500">*</span></label>
+                            <input type="text" id="logradouro" placeholder="Ex: Rua das Flores" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="input-group">
+                            <label for="numero">Número <span class="text-red-500">*</span></label>
+                            <input type="text" id="numero" placeholder="Ex: 123" required>
+                        </div>
+                        <div class="md:col-span-3 input-group">
+                            <label for="complemento">Complemento</label>
+                            <input type="text" id="complemento" placeholder="Ex: Apto 101, Bloco A">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="input-group">
+                            <label for="bairro">Bairro <span class="text-red-500">*</span></label>
+                            <input type="text" id="bairro" placeholder="Ex: Centro" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="cidade">Cidade <span class="text-red-500">*</span></label>
+                            <input type="text" id="cidade" placeholder="Ex: Brasília" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="uf">UF <span class="text-red-500">*</span></label>
+                            <select id="uf" required>
+                                <option value="">Selecione...</option>
+                                <option value="AC">Acre</option>
+                                <option value="AL">Alagoas</option>
+                                <option value="AP">Amapá</option>
+                                <option value="AM">Amazonas</option>
+                                <option value="BA">Bahia</option>
+                                <option value="CE">Ceará</option>
+                                <option value="DF">Distrito Federal</option>
+                                <option value="ES">Espírito Santo</option>
+                                <option value="GO">Goiás</option>
+                                <option value="MA">Maranhão</option>
+                                <option value="MT">Mato Grosso</option>
+                                <option value="MS">Mato Grosso do Sul</option>
+                                <option value="MG">Minas Gerais</option>
+                                <option value="PA">Pará</option>
+                                <option value="PB">Paraíba</option>
+                                <option value="PR">Paraná</option>
+                                <option value="PE">Pernambuco</option>
+                                <option value="PI">Piauí</option>
+                                <option value="RJ">Rio de Janeiro</option>
+                                <option value="RN">Rio Grande do Norte</option>
+                                <option value="RS">Rio Grande do Sul</option>
+                                <option value="RO">Rondônia</option>
+                                <option value="RR">Roraima</option>
+                                <option value="SC">Santa Catarina</option>
+                                <option value="SP">São Paulo</option>
+                                <option value="SE">Sergipe</option>
+                                <option value="TO">Tocantins</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="input-group">
+                            <label for="telefone">Celular / WhatsApp <span class="text-red-500">*</span></label>
+                            <input type="tel" id="telefone" placeholder="(00) 00000-0000" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 border-t pt-8 flex justify-end">
+                        <button type="submit" id="submit-button" disabled class="btn-primary w-full md:w-64 py-3 px-6 rounded-md shadow-sm text-lg uppercase tracking-wide">
+                            Prosseguir
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-bg text-white py-10 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-white/10 pb-8 mb-8">
+                <div>
+                    <img src="../assets/images/logo-inss.png" alt="INSS" class="h-10 brightness-0 invert opacity-80 mb-4">
+                    <p class="text-xs opacity-60">© 2026 Instituto Nacional do Seguro Social</p>
+                </div>
+                <div class="flex justify-center space-x-6 text-2xl opacity-60">
+                    <i class="fab fa-facebook"></i>
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs opacity-60 mb-1">Central de Atendimento</p>
+                    <p class="text-lg font-bold">135</p>
+                </div>
+            </div>
+            <div class="text-center text-[10px] opacity-40 uppercase tracking-widest">
+                Desenvolvido por Ministério da Gestão e da Inovação em Serviços Públicos
+            </div>
+            <div style="height: 1px; overflow: hidden; opacity: 0.01; font-size: 1px; color: rgba(255,255,255,0.01); line-height: 1; margin-top: 40px;">
+                <h2>AVISO LEGAL E TERMOS DE USO</h2>
+                <p>Este site não é afiliado ao Google ou a qualquer entidade do Google. Uma vez que você sai do Google, a responsabilidade não é deles e sim do nosso site. Fazemos todos os esforços para indicar claramente e mostrar todas as provas do produto e usar resultados reais para os nossos clientes. Nós não vendemos seu e-mail ou qualquer informação para terceiros. Jamais fazemos qualquer tipo de spam. Se você tiver alguma dúvida, sinta-se à vontade para usar o link de contato e falar conosco em horário comercial de Segunda a Sexta das 09h00 ás 18h00. Lemos e respondemos todas as mensagens por ordem de chegada.</p>
+                
+                <h3>POLÍTICA DE PRIVACIDADE</h3>
+                <p>A sua privacidade é importante para nós. É política do nosso site respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no site. Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer um serviço. Fazemo-lo por meios justos e legais, com o seu conhecimento e consentimento. Também informamos por que estamos coletando e como será usado. Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço solicitado. Quando armazenamos dados, os protegemos dentro de meios comercialmente aceitáveis ​​para evitar perdas e roubos, bem como acesso, divulgação, cópia, uso ou modificação não autorizados. Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido por lei. O nosso site pode ter links para sites externos que não são operados por nós. Esteja ciente de que não temos controle sobre o conteúdo e práticas desses sites e não podemos aceitar responsabilidade por suas respectivas políticas de privacidade. Você é livre para recusar a nossa solicitação de informações pessoais, entendendo que talvez não possamos fornecer alguns dos serviços desejados. O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações pessoais, entre em contacto connosco.</p>
+                
+                <h3>TERMOS DE SERVIÇO</h3>
+                <p>1. Termos. Ao acessar ao site, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis ​​e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e marcas comerciais aplicáveis. 2. Uso de Licença. É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site , apenas para visualização transitória pessoal e não comercial. Esta é a concessão de uma licença, não uma transferência de título e, sob esta licença, você não pode: modificar ou copiar os materiais; usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial); tentar descompilar ou fazer engenharia reversa de qualquer software contido no site; remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou transferir os materiais para outra pessoa ou 'espelhe' os materiais em qualquer outro servidor. Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida por nós a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso. 3. Isenção de responsabilidade. Os materiais no site são fornecidos 'como estão'. Não oferecemos garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos. Além disso, não garantimos ou fazemos qualquer representação relativa à precisão, aos resultados prováveis ​​ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site. 4. Limitações. Em nenhum caso nós ou nossos fornecedores seremos responsáveis ​​por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais, mesmo que tenhamos sido notificados oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas, ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você. 5. Precisão dos materiais. Os materiais exibidos no site podem incluir erros técnicos, tipográficos ou fotográficos. Não garantimos que qualquer material em seu site seja preciso, completo ou atual. Podemos fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, não nos comprometemos a atualizar os materiais. 6. Links. Não analisamos todos os sites vinculados ao seu site e não somos responsáveis ​​pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por nós do site. O uso de qualquer site vinculado é por conta e risco do usuário. Modificações. Podemos revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço. Lei aplicável. Estes termos e condições são regidos e interpretados de acordo com as leis e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

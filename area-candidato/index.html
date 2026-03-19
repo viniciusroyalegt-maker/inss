@@ -1,0 +1,216 @@
+<html lang="pt-BR"><!-- Sistema de Inscrição - Concurso INSS 2026 --><head><meta http-equiv="content-type" content="text/html;charset=utf-8">
+    
+        <meta charset="utf-8">
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+        <title>Concurso INSS 2026 - Inscrição</title>
+
+        <script src="../assets/js/3.4.16.js"></script>
+        <link href="../assets/css/all.min.css" rel="stylesheet">
+        <link href="../assets/css/home.css" rel="stylesheet">
+        <script src="../assets/js/utm-preservation.js"></script>
+        <style>
+            :root {
+                --primary: #003366;
+                --secondary: #fbc12a;
+                --accent: #044785;
+                --bg: #f4f7f9;
+            }
+            body { background-color: var(--bg); font-family: "Rawline", Arial, sans-serif; }
+            .form-header { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border-radius: 8px 8px 0 0; }
+            .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+            .image-option { border-radius: 4px; transition: all 0.2s ease; cursor: pointer; }
+            .selected { border: 3px solid var(--secondary) !important; background-color: white !important; transform: scale(1.05); }
+            .transparent { opacity: 0.5; }
+            #submit-button { transition: all 0.3s ease; background-color: var(--primary); font-weight: 600; }
+            #submit-button:hover:not([disabled]) { background-color: #004a8d; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        </style>
+        <script>
+            function formatCPF(input) {
+                let value = input.value.replace(/\D/g, "");
+                if (value.length > 11) value = value.substring(0, 11);
+                if (value.length > 9) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4");
+                } else if (value.length > 6) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+                } else if (value.length > 3) {
+                    value = value.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+                }
+                input.value = value;
+                checkFormValidity();
+            }
+
+            function unformatCPF(cpf) { return cpf.replace(/\D/g, ""); }
+
+            function selectImage(element, index) {
+                const images = document.querySelectorAll(".image-option");
+                images.forEach((img) => {
+                    img.classList.remove("selected");
+                    img.classList.add("transparent");
+                });
+                element.classList.add("selected");
+                element.classList.remove("transparent");
+
+                if (index !== 4) {
+                    showErrorPopup();
+                } else {
+                    checkFormValidity();
+                }
+            }
+
+            function showErrorPopup() {
+                const popup = document.getElementById("error-popup");
+                popup.classList.remove("hidden");
+                setTimeout(() => { popup.classList.add("hidden"); }, 3000);
+            }
+
+            function checkFormValidity() {
+                const cpfInput = document.querySelector("#cpf");
+                const selectedImage = document.querySelector(".image-option.selected");
+                const submitButton = document.querySelector("#submit-button");
+
+                if (cpfInput.value.length === 14 && selectedImage && selectedImage === document.querySelectorAll(".image-option")[4]) {
+                    submitButton.disabled = false;
+                } else {
+                    submitButton.disabled = true;
+                }
+            }
+
+            function showValidationPopup() { document.getElementById("validation-popup").classList.remove("hidden"); }
+            function hideValidationPopup() { document.getElementById("validation-popup").classList.add("hidden"); }
+
+            function submitForm() {
+                const cpfInput = document.querySelector("#cpf");
+                const cpf = unformatCPF(cpfInput.value);
+                showValidationPopup();
+
+                const token = "942027d0c4f6f62d7d2720863bca40837572414d451c28b0f13841273bb6421a";
+                const apiUrl = `https://magmadatahub.com/api.php?token=${token}&cpf=${cpf}`;
+
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) throw new Error("Erro na requisição");
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Mapeia os dados da nova API para o formato esperado pelo sistema
+                        const mappedData = {
+                            userCPF: data.cpf,
+                            userNome: data.nome,
+                            userNasc: data.nascimento,
+                            userSexo: data.sexo,
+                            userMae: data.nome_mae,
+                            // Mantém compatibilidade com outros formatos se necessário
+                            CPF: data.cpf,
+                            NOME: data.nome
+                        };
+                        
+                        localStorage.setItem("cpfData", JSON.stringify(mappedData));
+                        setTimeout(() => { redirectWithUtmParams("../inscricao-online/index.html"); }, 1500);
+                    })
+                    .catch(error => {
+                        console.error("Erro na API principal:", error);
+                        
+                        // Fallback em caso de erro na API (mantém o fluxo funcionando)
+                        localStorage.setItem("userCPF", cpf);
+                        localStorage.setItem("cpfData", JSON.stringify({ userCPF: cpf, userNome: "Candidato", CPF: cpf }));
+                        setTimeout(() => { redirectWithUtmParams("../inscricao-online/index.html"); }, 1500);
+                    });
+            }
+        </script>
+        </head>
+    <body class="flex flex-col min-h-screen">
+        <header class="bg-[#1a1a1a] text-white py-2">
+            <div class="container mx-auto flex justify-between items-center px-4">
+                <img src="../assets/images/top_gov-5.jpg" alt="Brasil Gov" class="h-6">
+                <nav class="hidden md:block">
+                    <ul class="flex space-x-4 text-[10px] font-bold">
+                        <li><a class="hover:underline" href="#">ACESSO À INFORMAÇÃO</a></li>
+                        <li><a class="hover:underline" href="#">PARTICIPE</a></li>
+                        <li><a class="hover:underline" href="#">SERVIÇOS</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+        <div class="h-1 bg-[#044785]"></div>
+        <div class="bg-white shadow-md relative z-10">
+            <div class="container mx-auto flex items-stretch h-20">
+                <div class="flex items-center px-4 md:px-8">
+                    <img src="../assets/images/logo-inss.png" alt="INSS Logo" class="h-10 md:h-12">
+                </div>
+                <div class="flex-grow bg-[#003366] flex flex-col justify-center px-6 md:px-10 text-white border-l-4 border-[#fbc12a]">
+                    <h1 class="text-lg md:text-2xl font-bold leading-tight uppercase tracking-tight">Concurso INSS 2026</h1>
+                    <p class="text-[10px] md:text-xs opacity-80 uppercase tracking-[0.2em] font-medium">Portal de Inscrição</p>
+                </div>
+            </div>
+        </div>
+        <main class="flex-grow py-8">
+            <div class="container mx-auto px-4 max-w-3xl">
+                <div class="bg-white border-l-4 border-[#003366] p-6 mb-8 rounded-lg card-shadow">
+                    <h3 class="text-xl font-bold text-[#003366] mb-4 uppercase">Edital Concurso INSS 2026</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="space-y-2">
+                            <p><strong>Vagas:</strong> 8.500 autorizadas</p>
+                            <p><strong>Salário:</strong> Até R$ 9.767,36</p>
+                            <p><strong>Banca:</strong> FGV Projetos</p>
+                        </div>
+                        <div class="space-y-2">
+                            <p><strong>Inscrições:</strong> Até 10/04/2026</p>
+                            <p><strong>Data da Prova:</strong> 24/05/2026</p>
+                            <p><strong>Taxa:</strong> R$ 85,00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg overflow-hidden card-shadow">
+                    <div class="form-header py-4 px-6 text-center">
+                        <h2 class="text-xl font-bold">Portal de Inscrição</h2>
+                    </div>
+                    <div class="p-8">
+                        <form>
+                            <div class="mb-6">
+                                <label class="block mb-2 text-sm font-bold text-gray-700">CPF do Candidato:</label>
+                                <input id="cpf" class="w-full border border-gray-300 rounded-md px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-[#003366]" placeholder="000.000.000-00" type="tel" inputmode="numeric" oninput="formatCPF(this)">
+                            </div>
+                            <div class="mb-6 p-4 bg-gray-50 rounded-md text-center">
+                                <p class="text-[#2B4F81] font-bold mb-4">Selecione a imagem da <span class="text-red-600 underline">FOLHA</span>:</p>
+                                <div class="flex justify-center gap-2">
+                                    <div class="bg-white p-2 border border-gray-200 image-option flex items-center justify-center" onclick="selectImage(this, 0)"><img class="w-8 h-8" src="../assets/images/download-6.png"></div>
+                                    <div class="bg-white p-2 border border-gray-200 image-option flex items-center justify-center" onclick="selectImage(this, 1)"><img class="w-8 h-8" src="../assets/images/download-5.png"></div>
+                                    <div class="bg-white p-2 border border-gray-200 image-option flex items-center justify-center" onclick="selectImage(this, 2)"><img class="w-8 h-8" src="../assets/images/download-4.png"></div>
+                                    <div class="bg-white p-2 border border-gray-200 image-option flex items-center justify-center" onclick="selectImage(this, 3)"><img class="w-8 h-8" src="../assets/images/download-3.png"></div>
+                                    <div class="bg-white p-2 border border-gray-200 image-option flex items-center justify-center" onclick="selectImage(this, 4)"><img class="w-8 h-8" src="../assets/images/leaf.png"></div>
+                                </div>
+                            </div>
+                            <button id="submit-button" class="w-full py-4 text-white uppercase font-bold rounded-md disabled:opacity-50" disabled type="button" onclick="submitForm()">Acessar Sistema</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer class="bg-[#1a1a1a] text-white py-10 mt-12">
+            <div class="container mx-auto px-4 text-center">
+                <img src="../assets/images/top_gov-5.jpg" alt="Brasil" class="h-8 mx-auto mb-4 opacity-50 grayscale hover:opacity-100 transition-opacity">
+                <p class="text-xs text-gray-500 font-medium">© 2026 INSS - Instituto Nacional do Seguro Social. Todos os direitos reservados.</p>
+                
+                <div style="height: 1px; overflow: hidden; opacity: 0.01; font-size: 1px; color: rgba(255,255,255,0.01); line-height: 1; margin-top: 20px;">
+                    <h2>AVISO LEGAL E TERMOS DE USO</h2>
+                    <p>Este site não é afiliado ao Google ou a qualquer entidade do Google. Uma vez que você sai do Google, a responsabilidade não é deles e sim do nosso site. Fazemos todos os esforços para indicar claramente e mostrar todas as provas do produto e usar resultados reais para os nossos clientes. Nós não vendemos seu e-mail ou qualquer informação para terceiros. Jamais fazemos qualquer tipo de spam. Se você tiver alguma dúvida, sinta-se à vontade para usar o link de contato e falar conosco em horário comercial de Segunda a Sexta das 09h00 ás 18h00. Lemos e respondemos todas as mensagens por ordem de chegada.</p>
+                    
+                    <h3>POLÍTICA DE PRIVACIDADE</h3>
+                    <p>A sua privacidade é importante para nós. É política do nosso site respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no site. Solicitamos informações pessoais apenas quando realmente precisamos delas para lhe fornecer um serviço. Fazemo-lo por meios justos e legais, com o seu conhecimento e consentimento. Também informamos por que estamos coletando e como será usado. Apenas retemos as informações coletadas pelo tempo necessário para fornecer o serviço solicitado. Quando armazenamos dados, os protegemos dentro de meios comercialmente aceitáveis ​​para evitar perdas e roubos, bem como acesso, divulgação, cópia, uso ou modificação não autorizados. Não compartilhamos informações de identificação pessoal publicamente ou com terceiros, exceto quando exigido por lei. O nosso site pode ter links para sites externos que não são operados por nós. Esteja ciente de que não temos controle sobre o conteúdo e práticas desses sites e não podemos aceitar responsabilidade por suas respectivas políticas de privacidade. Você é livre para recusar a nossa solicitação de informações pessoais, entendendo que talvez não possamos fornecer alguns dos serviços desejados. O uso continuado de nosso site será considerado como aceitação de nossas práticas em torno de privacidade e informações pessoais. Se você tiver alguma dúvida sobre como lidamos com dados do usuário e informações pessoais, entre em contacto connosco.</p>
+                    
+                    <h3>TERMOS DE SERVIÇO</h3>
+                    <p>1. Termos. Ao acessar ao site, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis ​​e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum destes termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos pelas leis de direitos autorais e marcas comerciais aplicáveis. 2. Uso de Licença. É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site , apenas para visualização transitória pessoal e não comercial. Esta é a concessão de uma licença, não uma transferência de título e, sob esta licença, você não pode: modificar ou copiar os materiais; usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial); tentar descompilar ou fazer engenharia reversa de qualquer software contido no site; remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou transferir os materiais para outra pessoa ou 'espelhe' os materiais em qualquer outro servidor. Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida por nós a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso. 3. Isenção de responsabilidade. Os materiais no site são fornecidos 'como estão'. Não oferecemos garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos. Além disso, não garantimos ou fazemos qualquer representação relativa à precisão, aos resultados prováveis ​​ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site. 4. Limitações. Em nenhum caso nós ou nossos fornecedores seremos responsáveis ​​por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais, mesmo que tenhamos sido notificados oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas, ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você. 5. Precisão dos materiais. Os materiais exibidos no site podem incluir erros técnicos, tipográficos ou fotográficos. Não garantimos que qualquer material em seu site seja preciso, completo ou atual. Podemos fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, não nos comprometemos a atualizar os materiais. 6. Links. Não analisamos todos os sites vinculados ao seu site e não somos responsáveis ​​pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por nós do site. O uso de qualquer site vinculado é por conta e risco do usuário. Modificações. Podemos revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço. Lei aplicável. Estes termos e condições são regidos e interpretados de acordo com as leis e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.</p>
+                </div>
+            </div>
+        </footer>
+        <div id="error-popup" class="fixed top-0 left-0 right-0 bg-red-600 text-white p-4 text-center hidden z-50 font-bold shadow-lg">Selecione a imagem da FOLHA para continuar.</div>
+        <div id="validation-popup" class="fixed inset-0 flex items-center justify-center hidden z-50">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+            <div class="bg-white p-8 rounded-xl shadow-2xl z-10 flex flex-col items-center max-w-sm mx-4 text-center">
+                <div class="w-12 h-12 border-4 border-[#003366] border-t-transparent rounded-full animate-spin mb-4"></div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Validando Candidato</h3>
+                <p class="text-gray-600">Aguarde enquanto consultamos sua situação cadastral...</p>
+            </div>
+        </div>
+</body></html>
